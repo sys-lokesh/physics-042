@@ -1,4 +1,4 @@
-const CACHE = 'physics042-pwa-v10';
+const CACHE = 'physics042-pwa-v11';
 const PRECACHE = [
   './',
   './index.html',
@@ -9,6 +9,9 @@ const PRECACHE = [
   './sql_runtime/sql-wasm.wasm',
   './db/physics042_jee.db',
   './vendor/tailwind.js',
+  './vendor/fonts/fonts.css',
+  './vendor/fonts/inter-var.woff2',
+  './vendor/fonts/jetbrains-mono-var.woff2',
   './vendor/katex/katex.min.css',
   './vendor/katex/katex.min.js',
   './vendor/katex/auto-render.min.js',
