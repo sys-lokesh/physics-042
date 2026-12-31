@@ -340,58 +340,8 @@
       background: #000000;
       display: block;
     }
-    #appIntroCredit {
-      position: absolute;
-      left: 50%;
-      bottom: clamp(2.5rem, 11vh, 6rem);
-      transform: translate(-50%, 10px);
-      width: min(92vw, 34rem);
-      text-align: center;
-      pointer-events: none;
-      opacity: 0;
-      z-index: 2;
-      animation: introCreditFade 3.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    @keyframes introCreditFade {
-      0%, 18% { opacity: 0; transform: translate(-50%, 14px); }
-      32%, 72% { opacity: 1; transform: translate(-50%, 0); }
-      90%, 100% { opacity: 0; transform: translate(-50%, -4px); }
-    }
-    .intro-credit-rule {
-      width: clamp(5rem, 22vw, 10rem);
-      height: 1px;
-      margin: 0 auto 0.65rem;
-      background: linear-gradient(90deg, transparent, #22d3ee, #8b5cf6, transparent);
-      opacity: 0.85;
-    }
-    .intro-credit-kicker {
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-      font-size: clamp(0.6rem, 1.3vw, 0.7rem);
-      font-weight: 600;
-      letter-spacing: 0.38em;
-      text-transform: uppercase;
-      color: rgba(148, 163, 184, 0.9);
-      margin-bottom: 0.28rem;
-    }
-    .intro-credit-name {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      font-size: clamp(1rem, 2.7vw, 1.45rem);
-      font-weight: 800;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      background: linear-gradient(90deg, #f8fafc 0%, #67e8f9 50%, #c4b5fd 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.38));
-    }
-    .intro-credit-sub {
-      margin-top: 0.28rem;
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-      font-size: clamp(0.55rem, 1.15vw, 0.66rem);
-      letter-spacing: 0.24em;
-      text-transform: uppercase;
-      color: rgba(103, 232, 249, 0.72);
+    @media (orientation: portrait) {
+      #appIntroVideo { object-fit: cover; }
     }
 
     /* === ENHANCED 01 • UNDERSTAND VISUAL LAB STUDIO === */
@@ -1211,11 +1161,6 @@
         background: #0e1422;
         border-top-color: rgba(255, 255, 255, 0.1);
       }
-
-      /* Slightly lift opening credit on narrow portrait phones so it sits comfortably */
-      #appIntroCredit {
-        bottom: clamp(3.2rem, 15vh, 6rem) !important;
-      }
     }
 
 </style>
@@ -1231,12 +1176,6 @@
       playsinline
       preload="auto"
     ></video>
-    <div id="appIntroCredit" aria-label="Created by Lokesh Kalyan S">
-      <div class="intro-credit-rule"></div>
-      <div class="intro-credit-kicker">Created by</div>
-      <div class="intro-credit-name">Lokesh Kalyan S</div>
-      <div class="intro-credit-sub">CBSE Class XII &bull; Physics (042) &amp; JEE Mains</div>
-    </div>
   </div>
   <!-- ==================== 2s SECTION-SWITCH SYMBOL LOADER ==================== -->
   <div id="sectionLoaderOverlay" aria-hidden="true">
@@ -14216,6 +14155,13 @@ ${pyqInserts.join('\n')}`;
 
   // Always play on every open / refresh (no sessionStorage gate)
   if (video) {
+    try {
+      const isPortrait = window.matchMedia && window.matchMedia('(orientation: portrait)').matches;
+      if (isPortrait) {
+        video.src = 'physics042_intro_portrait.mp4';
+        video.load();
+      }
+    } catch (_) {}
     video.addEventListener('ended', dismissAppIntro, { once: true });
     video.addEventListener('error', dismissAppIntro, { once: true });
     const playPromise = video.play();
