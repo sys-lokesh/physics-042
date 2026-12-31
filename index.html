@@ -15,7 +15,7 @@
   <script src="sql_runtime/sql-wasm.js"></script>
   <script src="github_browser_backend.js"></script>
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>PHYSICS 042 — THE REVISION SERIES</title>
 
   <!-- Tailwind CSS -->
@@ -886,7 +886,8 @@
       html {
         height: auto;
         min-height: 100%;
-        overflow-y: auto;
+        overflow-y: visible;
+        overflow-x: visible;
         -webkit-tap-highlight-color: transparent;
         -webkit-text-size-adjust: 100%;
       }
@@ -895,20 +896,36 @@
         min-height: 100dvh !important;
         overflow-y: visible !important;
         overflow-x: visible !important;
-        touch-action: pan-x pan-y;
-        -webkit-overflow-scrolling: touch;
+        margin: 0;
       }
-      /* Clip wide tables/equations inside main without creating a frozen scroll container */
+      /* Clip wide content cleanly without locking root scroll */
       main#mainContent {
+        max-width: 100vw;
         overflow-x: clip !important;
-        touch-action: pan-x pan-y;
+      }
+      /* Let single-finger vertical swipes scroll right across 3D models & cards */
+      .blender-3d-canvas {
+        touch-action: pan-y !important;
+      }
+      /* Kill heavy backdrop-filter blur on mid-range mobile GPUs for instant 90Hz single-finger scroll */
+      header.sticky,
+      #androidBottomNav {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      html.dark header.sticky { background: rgba(8, 12, 20, 0.97) !important; }
+      html:not(.dark) header.sticky { background: rgba(255, 255, 255, 0.97) !important; }
+      html.dark #androidBottomNav { background: rgba(10, 15, 26, 0.98) !important; }
+      html:not(.dark) #androidBottomNav { background: rgba(255, 255, 255, 0.98) !important; }
+      /* Prevent long words/formulas inside cards from stretching viewport horizontally */
+      main#mainContent p, main#mainContent h1, main#mainContent h2, main#mainContent h3, main#mainContent li {
+        overflow-wrap: anywhere;
       }
       /* Prevent nested topic lists from trapping Android finger swipes */
       main#mainContent .max-h-80.overflow-y-auto {
         max-height: none !important;
         overflow-y: visible !important;
       }
-      /* Ensure inner modal bodies & drawer nav scroll smoothly on touch */
       #taskbarAside {
         height: 100dvh !important;
         max-height: 100dvh !important;
@@ -5664,6 +5681,13 @@
         controls.autoRotateSpeed = 1.4;
         controls.minDistance = 1.5;
         controls.maxDistance = 24;
+        if (window.innerWidth < 1024) {
+          renderer.domElement.style.touchAction = 'pan-y';
+          controls.enablePan = false;
+          if (window.THREE && window.THREE.TOUCH) {
+            controls.touches = { ONE: window.THREE.TOUCH.ROTATE, TWO: window.THREE.TOUCH.DOLLY_ROTATE };
+          }
+        }
 
         // Three-point obsidian studio lighting matching Blender renders
         const hemi = new THREE.HemisphereLight(0x8ec5ff, 0x0f172a, 0.85);
