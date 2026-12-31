@@ -1392,7 +1392,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <label class="inline-flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300 cursor-pointer">
               <input id="ghAutoSyncChk" type="checkbox" checked class="accent-violet-500" />
-              <span>Auto-sync every 25s &amp; on changes</span>
+              <span>Auto-sync every 5s &amp; on changes</span>
             </label>
             <div class="flex gap-1.5">
               <button type="button" onclick="saveGitHubCloudConfig()" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900">Save Token</button>
@@ -12952,17 +12952,45 @@ Ans: Φ = ∮E·dA = q_enc/ε₀. Using a coaxial cylindrical Gaussian surface o
       }
     }
 
-    // Background cloud sync every 30s on desktop when configured (Android PWA handles its own 25s silent loop)
-    setInterval(async () => {
+    // Smart 5s background cloud sync on desktop (skips PATCH & re-render when unchanged; Android PWA runs its own 5s loop)
+    let _desktopGhPollBusy = false;
+    async function runSilentDesktopCloudPoll() {
       if (!(window.physics042Desktop && window.physics042Desktop.isDesktop)) return;
-      if (document.visibilityState !== 'visible') return;
+      if (_desktopGhPollBusy || document.visibilityState !== 'visible') return;
+      _desktopGhPollBusy = true;
       try {
         const c = await fetch('/api/github/config', { cache: 'no-store' }).then((r) => r.json());
         if (c && c.hasToken && c.autoSync) {
-          await fetch('/api/github/sync', { method: 'POST' });
+          const r = await fetch('/api/github/sync', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ silent: true }),
+          }).then((x) => x.json());
+          if (r && r.ok && r.remoteChanged) {
+            try {
+              const p = await fetch('/api/progress', { cache: 'no-store' }).then((x) => x.json());
+              if (p && p.ok && p.data && Array.isArray(p.data.accountLedger)) {
+                state.accountLedger = p.data.accountLedger;
+                updateReviewBadges();
+                renderTaskbarNav();
+              }
+              if (typeof refreshJeeSqlStats === 'function') await refreshJeeSqlStats();
+              if (typeof jeeState !== 'undefined' && state.activeModule === '07') {
+                if (typeof fetchJeeSqlQuestions === 'function' && jeeState.tab === 'quiz') fetchJeeSqlQuestions(jeeSqlState.page);
+                else if (typeof fetchJeeReviewItems === 'function' && jeeState.tab === 'review') fetchJeeReviewItems();
+                else renderMainWorkspace();
+              }
+              const st = document.getElementById('ghSyncStatusText');
+              if (st) st.textContent = 'Synced ✓ • ' + (r.updatedAtLocal || '');
+            } catch (_) {}
+          }
         }
       } catch (_) {}
-    }, 30000);
+      _desktopGhPollBusy = false;
+    }
+    setInterval(runSilentDesktopCloudPoll, 5000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') runSilentDesktopCloudPoll(); });
+    window.addEventListener('focus', runSilentDesktopCloudPoll);
 
     function openConnectivityModal() {
       const modal = document.getElementById('connectivityModal');

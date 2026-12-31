@@ -1,4 +1,4 @@
-const CACHE = 'physics042-pwa-v1';
+const CACHE = 'physics042-pwa-v2';
 const PRECACHE = [
   './',
   './index.html',
@@ -30,6 +30,25 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   // Never cache GitHub API or non-GET calls
   if (e.request.method !== 'GET' || url.hostname === 'api.github.com' || url.pathname.startsWith('/api/')) return;
+  const isNetworkFirst = url.origin === self.location.origin && (
+    url.pathname.endsWith('/index.html') ||
+    url.pathname.endsWith('/github_browser_backend.js') ||
+    url.pathname.endsWith('/manifest.json') ||
+    url.pathname.endsWith('/physics-042/') ||
+    url.pathname === '/'
+  );
+  if (isNetworkFirst) {
+    e.respondWith(
+      fetch(e.request).then((resp) => {
+        if (resp && resp.status === 200) {
+          const clone = resp.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, clone));
+        }
+        return resp;
+      }).catch(() => caches.match(e.request))
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request).then((hit) => hit || fetch(e.request).then((resp) => {
       if (resp && resp.status === 200 && url.origin === self.location.origin) {

@@ -196,12 +196,16 @@
     return out.slice(0, 30);
   }
 
+  function contentSig(obj) {
+    return JSON.stringify({ board: (obj && obj.board) || {}, jee: (obj && obj.jee) || {} });
+  }
+
   async function syncWithGitHubGist(silent) {
     const cfg = getCfg();
     if (!cfg.token || !cfg.gistId) {
       return { ok: false, configured: false, error: 'Add your GitHub token (gist scope) in Settings / Sync.' };
     }
-    if (syncing) return { ok: false, error: 'Sync already in progress' };
+    if (syncing) return { ok: true, skipped: true, updatedAtLocal: cfg.lastSyncLocal || lastCloudSyncLocal || '' };
     syncing = true;
     try {
       const headers = {
@@ -224,6 +228,18 @@
         attempts: loadJson(LS_JEE_ATTEMPTS, []),
         review: loadJson(LS_JEE_REVIEW, []),
         mockHistory: loadJson(LS_JEE_MOCKS, []),
+      };
+      const localSnapshot = {
+        board: {
+          theme: localBoard.theme || 'dark',
+          taskbarCollapsed: Boolean(localBoard.taskbarCollapsed),
+          activeModule: localBoard.activeModule || '01',
+          activePartByModule: localBoard.activePartByModule || {},
+          settings: localBoard.settings || {},
+          accountLedger: Array.isArray(localBoard.accountLedger) ? localBoard.accountLedger : [],
+          testHistory: Array.isArray(localBoard.testHistory) ? localBoard.testHistory : [],
+        },
+        jee: localJee,
       };
       const remoteJee = (remote && remote.jee) || {};
 
@@ -249,43 +265,61 @@
         },
       };
 
-      // Write merged back locally + hydrate SQLite
-      saveJson(LS_BOARD, merged.board);
-      saveJson(LS_JEE_ATTEMPTS, merged.jee.attempts);
-      saveJson(LS_JEE_REVIEW, merged.jee.review);
-      saveJson(LS_JEE_MOCKS, merged.jee.mockHistory);
-      if (db) hydrateSqlFromLocalStorage();
+      const mergedSig = contentSig(merged);
+      const localSig = contentSig(localSnapshot);
+      const remoteSig = contentSig(remote);
+      const remoteChanged = mergedSig !== localSig;
+      const needsPush = mergedSig !== remoteSig || !silent;
 
-      // Push merged state back to private Gist
-      const patchRes = await origFetch('https://api.github.com/gists/' + encodeURIComponent(cfg.gistId), {
-        method: 'PATCH',
-        headers: { ...headers, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ files: { [SYNC_FILE]: { content: JSON.stringify(merged, null, 2) } } }),
-      });
-      if (!patchRes.ok) throw new Error('GitHub PATCH failed (HTTP ' + patchRes.status + ')');
+      if (remoteChanged) {
+        saveJson(LS_BOARD, merged.board);
+        saveJson(LS_JEE_ATTEMPTS, merged.jee.attempts);
+        saveJson(LS_JEE_REVIEW, merged.jee.review);
+        saveJson(LS_JEE_MOCKS, merged.jee.mockHistory);
+        if (db) hydrateSqlFromLocalStorage();
+      }
 
-      lastCloudSyncLocal = ts.local;
-      setCfg({ lastSyncAt: ts.iso, lastSyncLocal: ts.local });
+      let pushed = false;
+      if (needsPush) {
+        const patchRes = await origFetch('https://api.github.com/gists/' + encodeURIComponent(cfg.gistId), {
+          method: 'PATCH',
+          headers: { ...headers, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ files: { [SYNC_FILE]: { content: JSON.stringify(merged, null, 2) } } }),
+        });
+        if (!patchRes.ok) throw new Error('GitHub PATCH failed (HTTP ' + patchRes.status + ')');
+        pushed = true;
+      }
 
-      // Refresh visible UI state if functions exist
-      try {
-        if (typeof state !== 'undefined' && Array.isArray(merged.board.accountLedger)) {
-          state.accountLedger = merged.board.accountLedger;
-          if (typeof updateReviewBadges === 'function') updateReviewBadges();
-          if (typeof jeeSqlState !== 'undefined' && jeeSqlState.available) {
-            jeeSqlState.stats = getJeeStats();
-            if (state.activeModule === '07') {
-              if (typeof fetchJeeSqlQuestions === 'function' && jeeState.tab === 'quiz') fetchJeeSqlQuestions(jeeSqlState.page);
-              else if (typeof fetchJeeReviewItems === 'function' && jeeState.tab === 'review') fetchJeeReviewItems();
-              else if (typeof renderMainWorkspace === 'function') renderMainWorkspace();
+      const displayLocal = (remoteChanged || pushed) ? ts.local : (cfg.lastSyncLocal || ts.local);
+      if (remoteChanged || pushed) {
+        lastCloudSyncLocal = ts.local;
+        setCfg({ lastSyncAt: ts.iso, lastSyncLocal: ts.local });
+      }
+
+      // Refresh visible UI state ONLY when remote data changed (prevents flashing on idle 5s polls)
+      if (remoteChanged) {
+        try {
+          if (typeof state !== 'undefined' && Array.isArray(merged.board.accountLedger)) {
+            state.accountLedger = merged.board.accountLedger;
+            if (typeof updateReviewBadges === 'function') updateReviewBadges();
+            if (typeof renderTaskbarNav === 'function') renderTaskbarNav();
+            if (typeof jeeSqlState !== 'undefined' && jeeSqlState.available) {
+              jeeSqlState.stats = getJeeStats();
+              if (state.activeModule === '07') {
+                if (typeof fetchJeeSqlQuestions === 'function' && jeeState.tab === 'quiz') fetchJeeSqlQuestions(jeeSqlState.page);
+                else if (typeof fetchJeeReviewItems === 'function' && jeeState.tab === 'review') fetchJeeReviewItems();
+                else if (typeof renderMainWorkspace === 'function') renderMainWorkspace();
+              }
             }
           }
-        }
-      } catch (_) {}
+          const stEl = document.getElementById('ghSyncStatusText');
+          if (stEl) stEl.textContent = 'Synced ✓ • ' + displayLocal;
+        } catch (_) {}
+      }
 
       syncing = false;
       if (!silent && typeof showToast === 'function') showToast('Cloud synced with GitHub Gist at ' + ts.time);
-      return { ok: true, updatedAt: ts.iso, updatedAtLocal: ts.local };
+      return { ok: true, changed: remoteChanged || pushed, remoteChanged, pushed, updatedAt: ts.iso, updatedAtLocal: displayLocal };
     } catch (err) {
       syncing = false;
       if (!silent && typeof showToast === 'function') showToast('GitHub sync error: ' + err.message);
@@ -297,7 +331,7 @@
     const cfg = getCfg();
     if (!cfg.token || !cfg.gistId || !cfg.autoSync) return;
     if (syncTimer) clearTimeout(syncTimer);
-    syncTimer = setTimeout(() => { syncTimer = null; syncWithGitHubGist(true); }, 1200);
+    syncTimer = setTimeout(() => { syncTimer = null; syncWithGitHubGist(true); }, 400);
   }
 
   function jsonResp(obj, status = 200) {
@@ -475,17 +509,17 @@
 
   window.physics042CloudSync = { syncNow: () => syncWithGitHubGist(false), getCfg, setCfg };
 
-  // Auto-pull on launch & periodic background sync every 25s when configured
+  // Auto-pull on launch, on focus/return, & smart 5-second background sync when configured
   window.addEventListener('DOMContentLoaded', () => {
-    setTimeout(() => {
-      const cfg = getCfg();
-      if (cfg.token && cfg.gistId && cfg.autoSync) syncWithGitHubGist(true);
-    }, 1500);
-    setInterval(() => {
+    const kick = () => {
       const cfg = getCfg();
       if (cfg.token && cfg.gistId && cfg.autoSync && document.visibilityState === 'visible') {
         syncWithGitHubGist(true);
       }
-    }, 25000);
+    };
+    setTimeout(kick, 800);
+    setInterval(kick, 5000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') kick(); });
+    window.addEventListener('focus', kick);
   });
 })();
