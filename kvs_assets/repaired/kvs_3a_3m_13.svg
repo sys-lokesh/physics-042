@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 280" width="560" height="280" font-family="Arial, Helvetica, sans-serif">
+  <rect width="560" height="280" fill="#ffffff" rx="10"/>
+  <text x="280" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">RGB Rays Incident Normally on Right-Angled 45° Prism ABC</text>
+  <!-- Right-angled prism ABC -->
+  <polygon points="220,60 220,230 390,230" fill="#e0f2fe" fill-opacity="0.7" stroke="#0f172a" stroke-width="2.5"/>
+  <text x="208" y="56" font-size="14" font-weight="bold" fill="#0f172a">A</text>
+  <text x="204" y="244" font-size="14" font-weight="bold" fill="#0f172a">B</text>
+  <text x="396" y="244" font-size="14" font-weight="bold" fill="#0f172a">C</text>
+  <text x="234" y="92" font-size="12" font-weight="bold" fill="#334155">45°</text>
+  <text x="342" y="220" font-size="12" font-weight="bold" fill="#334155">45°</text>
+  <rect x="220" y="216" width="14" height="14" fill="none" stroke="#334155" stroke-width="1.5"/>
+  <!-- Three incident horizontal rays: R, G, B -->
+  <line x1="95" y1="115" x2="220" y2="115" stroke="#dc2626" stroke-width="2.6"/>
+  <polygon points="168,115 156,110 156,120" fill="#dc2626"/>
+  <text x="80" y="120" font-size="13" font-weight="bold" fill="#dc2626">R</text>
+  <line x1="95" y1="155" x2="220" y2="155" stroke="#16a34a" stroke-width="2.6"/>
+  <polygon points="168,155 156,150 156,160" fill="#16a34a"/>
+  <text x="80" y="160" font-size="13" font-weight="bold" fill="#16a34a">G</text>
+  <line x1="95" y1="195" x2="220" y2="195" stroke="#2563eb" stroke-width="2.6"/>
+  <polygon points="168,195 156,190 156,200" fill="#2563eb"/>
+  <text x="80" y="200" font-size="13" font-weight="bold" fill="#2563eb">B</text>
+  <!-- Refractive indices note -->
+  <rect x="375" y="75" width="155" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="452" y="96" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">Prism Indices (n)</text>
+  <text x="452" y="114" text-anchor="middle" font-size="11" fill="#dc2626">n_R = 1.39</text>
+  <text x="452" y="129" text-anchor="middle" font-size="11" fill="#16a34a">n_G = 1.43</text>
+  <text x="452" y="144" text-anchor="middle" font-size="11" fill="#2563eb">n_B = 1.47</text>
+  <text x="280" y="264" text-anchor="middle" font-size="11" fill="#475569">Compare angle of incidence (45°) with critical angle i_c = sin⁻¹(1/n) for each ray</text>
+</svg>

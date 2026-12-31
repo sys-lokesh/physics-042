@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 270" width="540" height="270" font-family="Arial, Helvetica, sans-serif">
+  <rect width="540" height="270" fill="#ffffff" rx="10"/>
+  <text x="270" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">Total Internal Reflection at Interface C Between Media A &amp; B</text>
+  <!-- Box & diagonal interface -->
+  <rect x="110" y="50" width="320" height="190" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+  <polygon points="110,50 430,240 110,240" fill="#e0f2fe" fill-opacity="0.75"/>
+  <polygon points="110,50 430,50 430,240" fill="#fef9c3" fill-opacity="0.55"/>
+  <line x1="110" y1="50" x2="430" y2="240" stroke="#0f172a" stroke-width="2.4"/>
+  <!-- Labels for media -->
+  <text x="165" y="128" font-size="13" font-weight="bold" fill="#0369a1">n₁ = 1.7</text>
+  <text x="165" y="206" font-size="18" font-weight="bold" fill="#0f172a">A</text>
+  <text x="332" y="102" font-size="13" font-weight="bold" fill="#854d0e">n₂ = 1.5</text>
+  <text x="358" y="168" font-size="18" font-weight="bold" fill="#0f172a">B</text>
+  <!-- Point C on diagonal (270, 145) and normal perpendicular to slope (190/320) -->
+  <circle cx="270" cy="145" r="4" fill="#dc2626"/>
+  <text x="285" y="138" font-size="14" font-weight="bold" fill="#0f172a">C</text>
+  <line x1="238" y1="199" x2="302" y2="91" stroke="#475569" stroke-width="1.6" stroke-dasharray="5,4"/>
+  <!-- Incident ray from left hitting C -->
+  <line x1="110" y1="178" x2="270" y2="145" stroke="#dc2626" stroke-width="2.6"/>
+  <polygon points="212,157 200,154 202,164" fill="#dc2626"/>
+  <!-- Reflected ray undergoing TIR inside A -->
+  <line x1="270" y1="145" x2="286" y2="240" stroke="#dc2626" stroke-width="2.6"/>
+  <polygon points="282,216 275,205 285,203" fill="#dc2626"/>
+  <text x="270" y="260" text-anchor="middle" font-size="11" fill="#475569">Minimum angle for TIR from A → B:  sin i_c = n₂ / n₁ = 1.5 / 1.7</text>
+</svg>
