@@ -1373,14 +1373,30 @@
       <!-- Top Utility Header -->
       <header class="sticky top-0 z-20 bg-white/85 dark:bg-black/85 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800/80 px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <!-- Mobile Menu Button -->
+          <!-- Mobile Live Animated Atom Logo Button (opens full 01-07 menu) -->
           <button
             onclick="openMobileTaskbar()"
-            class="lg:hidden p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200"
-            aria-label="Open Taskbar"
+            class="lg:hidden p-1 rounded-full bg-transparent hover:bg-sky-500/10 flex items-center justify-center shrink-0 transition-transform active:scale-90"
+            aria-label="Open PHYSICS 042 Menu"
+            title="Open Menu"
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            <svg viewBox="0 0 64 64" class="live-atom-logo w-9 h-9" aria-hidden="true">
+              <circle cx="32" cy="32" r="27" fill="none" stroke="rgba(56,189,248,0.32)" stroke-width="1" stroke-dasharray="3 5" class="atom-halo" />
+              <g fill="none" stroke-width="2.8">
+                <g class="atom-orb-1">
+                  <ellipse cx="32" cy="32" rx="22" ry="9.5" stroke="#22d3ee" />
+                  <circle cx="54" cy="32" r="3.2" fill="#22d3ee" stroke="none" />
+                </g>
+                <g class="atom-orb-2">
+                  <ellipse cx="32" cy="32" rx="22" ry="9.5" stroke="#a855f7" />
+                  <circle cx="54" cy="32" r="3.2" fill="#a855f7" stroke="none" />
+                </g>
+                <g class="atom-orb-3">
+                  <ellipse cx="32" cy="32" rx="22" ry="9.5" stroke="#10b981" />
+                  <circle cx="54" cy="32" r="3.2" fill="#10b981" stroke="none" />
+                </g>
+              </g>
+              <circle cx="32" cy="32" r="5" fill="#0284c7" class="atom-core dark:fill-[#e0f2fe]" />
             </svg>
           </button>
 
