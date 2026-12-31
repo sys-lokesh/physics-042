@@ -883,11 +883,57 @@
     }
 
     @media (max-width: 1023px) {
-      html, body {
+      html {
+        height: auto;
+        min-height: 100%;
+        overflow-y: auto;
         -webkit-tap-highlight-color: transparent;
-        overscroll-behavior-y: contain;
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        height: auto !important;
+        min-height: 100dvh !important;
+        overflow-y: visible !important;
+        overflow-x: visible !important;
+        touch-action: pan-x pan-y;
         -webkit-overflow-scrolling: touch;
-        overflow-x: hidden;
+      }
+      /* Clip wide tables/equations inside main without creating a frozen scroll container */
+      main#mainContent {
+        overflow-x: clip !important;
+        touch-action: pan-x pan-y;
+      }
+      /* Prevent nested topic lists from trapping Android finger swipes */
+      main#mainContent .max-h-80.overflow-y-auto {
+        max-height: none !important;
+        overflow-y: visible !important;
+      }
+      /* Ensure inner modal bodies & drawer nav scroll smoothly on touch */
+      #taskbarAside {
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+      }
+      #taskbarAside > div:first-child {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+      #taskbarNav {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-y !important;
+        overscroll-behavior-y: contain;
+      }
+      #settingsModal .overflow-y-auto,
+      #connectivityModal .overflow-y-auto,
+      #derivationLightboxModal .overflow-y-auto {
+        -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-y !important;
+        overscroll-behavior-y: contain;
       }
       html.dark, html.dark body {
         background: #060910 !important;
@@ -5246,6 +5292,7 @@
 
     function selectModule(code) {
       state.activeModule = code;
+      if (window.innerWidth < 1024) { try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (_) {} } /* androidScrollTop */
       state.selectedChapterIdx = 0;
       state.selectedTopicIdx = 0;
       state.activeSimOverride = null;
