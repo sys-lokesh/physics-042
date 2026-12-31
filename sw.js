@@ -1,4 +1,4 @@
-const CACHE = 'physics042-pwa-v6';
+const CACHE = 'physics042-pwa-v7';
 const PRECACHE = [
   './',
   './index.html',

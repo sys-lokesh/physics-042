@@ -4,7 +4,9 @@
   <link rel="icon" type="image/png" href="phy_logo.png" />
   <meta charset="UTF-8" />
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#050812" />
+  <meta name="theme-color" content="#080c14" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#080c14" />
+  <meta name="color-scheme" content="dark light" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -885,10 +887,22 @@
         -webkit-tap-highlight-color: transparent;
         overscroll-behavior-y: contain;
         -webkit-overflow-scrolling: touch;
+        overflow-x: hidden;
       }
-      html.dark body {
+      html.dark, html.dark body {
         background: #060910 !important;
+        color-scheme: dark;
       }
+      /* Kill desktop hover tooltip completely on mobile/touch */
+      #railTooltip { display: none !important; }
+      /* Always keep mobile drawer header, brand text & full horizontal footer visible */
+      #taskbarAside #taskbarBrandText { display: block !important; }
+      #taskbarAside #taskbarFooterExpanded { display: block !important; }
+      #taskbarAside #taskbarFooterCollapsed { display: none !important; }
+      #taskbarAside #taskbarHeader { padding: 1.15rem 1.25rem 0.9rem !important; justify-content: flex-start !important; }
+      #taskbarNav { scrollbar-width: none; }
+      #taskbarNav::-webkit-scrollbar { display: none; width: 0; height: 0; }
+      main#mainContent ::-webkit-scrollbar { display: none; width: 0; height: 0; }
 
       /* Sleek single-row Material 3 Top App Bar */
       header.sticky {
@@ -918,13 +932,13 @@
         letter-spacing: 0.04em !important;
       }
       header.sticky > div:last-child {
-        gap: 0.3rem !important;
+        gap: 0.25rem !important;
         flex-shrink: 0;
       }
       header.sticky > div:last-child button {
-        padding: 0.45rem !important;
-        min-width: 36px;
-        min-height: 36px;
+        padding: 0.4rem !important;
+        min-width: 34px;
+        min-height: 34px;
         border-radius: 999px !important;
         justify-content: center;
       }
@@ -4891,7 +4905,7 @@
         if (!saved || typeof saved !== 'object') return;
 
         if (saved.theme === 'dark' || saved.theme === 'light') state.theme = saved.theme;
-        if (typeof saved.taskbarCollapsed === 'boolean') state.taskbarCollapsed = saved.taskbarCollapsed;
+        if (typeof saved.taskbarCollapsed === 'boolean' && window.innerWidth >= 1024) state.taskbarCollapsed = saved.taskbarCollapsed;
         if (typeof saved.activeModule === 'string') state.activeModule = saved.activeModule;
         if (saved.activePartByModule && typeof saved.activePartByModule === 'object') {
           state.activePartByModule = { ...state.activePartByModule, ...saved.activePartByModule };
@@ -4948,7 +4962,7 @@
       const footerCol = document.getElementById('taskbarFooterCollapsed');
       if (!aside) return;
 
-      if (state.taskbarCollapsed) {
+      if (state.taskbarCollapsed && window.innerWidth >= 1024) {
         aside.style.width = '76px';
         header.classList.remove('px-5', 'justify-between');
         header.classList.add('px-2', 'justify-center');
@@ -4997,6 +5011,8 @@
     }
 
     function openMobileTaskbar() {
+      hideRailTooltip();
+      if (typeof applyTaskbarState === 'function') applyTaskbarState();
       const aside = document.getElementById('taskbarAside');
       const backdrop = document.getElementById('mobileBackdrop');
       aside.classList.remove('-translate-x-full');
@@ -5030,7 +5046,7 @@
         const isActive = state.activeModule === item.code;
         const badgeCount = item.code === '06' && pendingReviews > 0 ? pendingReviews : 0;
 
-        if (state.taskbarCollapsed) {
+        if (state.taskbarCollapsed && window.innerWidth >= 1024) {
           return `
             <button
               onclick="selectModule('${item.code}')"
@@ -13586,6 +13602,7 @@ ${pyqInserts.join('\n')}`;
     let scrollRevealObserver = null;
 
     function showRailTooltip(btnEl, title, subtitle) {
+      if (window.innerWidth < 1024) { hideRailTooltip(); return; }
       const tip = document.getElementById('railTooltip');
       const titleEl = document.getElementById('railTooltipTitle');
       const subEl = document.getElementById('railTooltipSub');
@@ -13600,6 +13617,7 @@ ${pyqInserts.join('\n')}`;
       tip.style.top = `${rect.top + rect.height / 2 - tip.offsetHeight / 2}px`;
     }
 
+    window.addEventListener('resize', () => { if (window.innerWidth < 1024) hideRailTooltip(); if (typeof applyTaskbarState === 'function') applyTaskbarState(); }); // physics042ResizeGuard
     function hideRailTooltip() {
       const tip = document.getElementById('railTooltip');
       if (tip) tip.classList.add('hidden');

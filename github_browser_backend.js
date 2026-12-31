@@ -232,7 +232,7 @@
       const localSnapshot = {
         board: {
           theme: localBoard.theme || 'dark',
-          taskbarCollapsed: Boolean(localBoard.taskbarCollapsed),
+          taskbarCollapsed: false,
           activeModule: localBoard.activeModule || '01',
           activePartByModule: localBoard.activePartByModule || {},
           settings: localBoard.settings || {},
@@ -251,7 +251,7 @@
         updatedAtLocal: ts.local,
         board: {
           theme: localBoard.theme || remoteBoard.theme || 'dark',
-          taskbarCollapsed: Boolean(localBoard.taskbarCollapsed),
+          taskbarCollapsed: false,
           activeModule: localBoard.activeModule || remoteBoard.activeModule || '01',
           activePartByModule: { ...(remoteBoard.activePartByModule || {}), ...(localBoard.activePartByModule || {}) },
           settings: { ...(remoteBoard.settings || {}), ...(localBoard.settings || {}) },
