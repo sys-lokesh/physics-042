@@ -13,7 +13,7 @@
   <script src="sql_runtime/sql-wasm.js"></script>
   <script src="github_browser_backend.js"></script>
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0" />
   <title>PHYSICS 042 — THE REVISION SERIES</title>
 
   <!-- Tailwind CSS -->
@@ -920,7 +920,305 @@
     #settingsZoomSlider {
       accent-color: #0ea5e9;
     }
-  </style>
+  
+    /* =====================================================================
+       NATIVE ANDROID MATERIAL 3 MOBILE LAYER (<= 1023px ONLY • Desktop untouched)
+       Tailored for Redmi 12 5G & modern Android PWAs
+       ===================================================================== */
+    #androidBottomNav,
+    #boardUnitsSheet {
+      display: none;
+    }
+
+    @media (max-width: 1023px) {
+      html, body {
+        -webkit-tap-highlight-color: transparent;
+        overscroll-behavior-y: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+      html.dark body {
+        background: #060910 !important;
+      }
+
+      /* Sleek single-row Material 3 Top App Bar */
+      header.sticky {
+        flex-wrap: nowrap !important;
+        padding: calc(0.55rem + env(safe-area-inset-top)) 0.75rem 0.55rem !important;
+        gap: 0.5rem !important;
+        min-height: 58px;
+        background: rgba(255, 255, 255, 0.9) !important;
+        backdrop-filter: blur(18px) saturate(140%) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+        border-bottom-color: rgba(148, 163, 184, 0.16) !important;
+      }
+      html.dark header.sticky {
+        background: rgba(8, 12, 20, 0.88) !important;
+        border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+      }
+      header.sticky #headerModuleSub {
+        display: none !important;
+      }
+      header.sticky #headerModuleCode {
+        font-size: 10px !important;
+        padding: 0.15rem 0.42rem !important;
+        border-radius: 999px !important;
+      }
+      header.sticky #headerModuleTitle {
+        font-size: 13.5px !important;
+        letter-spacing: 0.04em !important;
+      }
+      header.sticky > div:last-child {
+        gap: 0.3rem !important;
+        flex-shrink: 0;
+      }
+      header.sticky > div:last-child button {
+        padding: 0.45rem !important;
+        min-width: 36px;
+        min-height: 36px;
+        border-radius: 999px !important;
+        justify-content: center;
+      }
+      /* Hide redundant text inside mobile header pills so it stays crisp single-row */
+      header.sticky > div:last-child button span.md\:hidden {
+        display: none !important;
+      }
+      header.sticky #headerReviewCount {
+        position: static;
+        padding: 0 0.35rem !important;
+        font-size: 10px !important;
+        border-radius: 999px !important;
+      }
+      /* Sync pill stays compact dot indicator on phone */
+      header.sticky button[onclick="openConnectivityModal()"] {
+        padding: 0.45rem 0.55rem !important;
+      }
+      header.sticky #connStatusDot {
+        width: 8px;
+        height: 8px;
+      }
+
+      /* Mobile Navigation Drawer styled like Material 3 modal sheet */
+      #taskbarAside {
+        width: min(84vw, 316px) !important;
+        border-radius: 0 28px 28px 0 !important;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55) !important;
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      }
+      html.dark #taskbarAside {
+        background: #0c111d !important;
+        border-right-color: rgba(255, 255, 255, 0.08) !important;
+      }
+      #taskbarAside #taskbarCollapseBtn {
+        display: none !important;
+      }
+      #taskbarAside #taskbarNav button {
+        min-height: 52px;
+        border-radius: 16px !important;
+        padding: 0.65rem 0.85rem !important;
+      }
+
+      /* Main workspace breathing room above Android Bottom Nav Bar */
+      main#mainContent {
+        padding: 0.85rem 0.85rem calc(92px + env(safe-area-inset-bottom)) !important;
+        gap: 0.9rem !important;
+      }
+      main#mainContent > * {
+        max-width: 100%;
+      }
+      /* Material 3 elevated card polish */
+      html.dark main#mainContent .rounded-3xl,
+      html.dark main#mainContent .rounded-2xl {
+        border-color: rgba(255, 255, 255, 0.08) !important;
+      }
+      /* Prevent wide KaTeX equations or tables from causing horizontal page jitter */
+      main#mainContent .katex-display {
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 0.35rem 0;
+        -webkit-overflow-scrolling: touch;
+      }
+      main#mainContent table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      /* Tactile touch press feedback */
+      button:active {
+        transform: scale(0.96);
+        transition: transform 0.09s ease;
+      }
+      /* Keep horizontal scroll strips clean */
+      main#mainContent .overflow-x-auto::-webkit-scrollbar,
+      #taskbarNav::-webkit-scrollbar {
+        display: none;
+      }
+
+      /* Native Android Material 3 Bottom Navigation Bar */
+      #androidBottomNav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 30;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        align-items: center;
+        padding: 0.4rem 0.35rem calc(0.45rem + env(safe-area-inset-bottom));
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(22px) saturate(150%);
+        -webkit-backdrop-filter: blur(22px) saturate(150%);
+        border-top: 1px solid rgba(148, 163, 184, 0.2);
+        box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.14);
+      }
+      html.dark #androidBottomNav {
+        background: rgba(11, 16, 28, 0.94);
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.55);
+      }
+      .m3-nav-btn {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.18rem;
+        min-height: 52px;
+        border: 0;
+        background: transparent;
+        color: #64748b;
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        cursor: pointer;
+        user-select: none;
+        padding: 0;
+      }
+      html.dark .m3-nav-btn {
+        color: #94a3b8;
+      }
+      .m3-nav-pill {
+        position: relative;
+        width: 54px;
+        height: 30px;
+        border-radius: 999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 0.2s ease, transform 0.18s ease, color 0.2s ease;
+      }
+      .m3-nav-btn.is-active {
+        color: #0284c7;
+        font-weight: 700;
+      }
+      html.dark .m3-nav-btn.is-active {
+        color: #38bdf8;
+      }
+      .m3-nav-btn.is-active .m3-nav-pill {
+        background: rgba(14, 165, 233, 0.18);
+      }
+      .m3-nav-badge {
+        position: absolute;
+        top: -2px;
+        right: 4px;
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        border-radius: 999px;
+        background: #f43f5e;
+        color: #fff;
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 9.5px;
+        font-weight: 700;
+        line-height: 16px;
+        text-align: center;
+        box-shadow: 0 0 0 2px #0b101c;
+      }
+
+      /* Toast sits neatly above the Android Bottom Nav Bar */
+      #toastBox {
+        left: 0.75rem !important;
+        right: 0.75rem !important;
+        bottom: calc(82px + env(safe-area-inset-bottom)) !important;
+        display: flex;
+        justify-content: center;
+      }
+      #toastInner {
+        border-radius: 999px !important;
+        padding: 0.65rem 1rem !important;
+        font-size: 12px !important;
+        max-width: 100%;
+      }
+
+      /* Material 3 Bottom Sheet Modals (Settings & Progress Vault) */
+      #settingsModal,
+      #connectivityModal {
+        align-items: flex-end !important;
+        padding: 0 !important;
+      }
+      #settingsModal > div,
+      #connectivityModal > div {
+        max-width: 100% !important;
+        width: 100% !important;
+        max-height: 88vh !important;
+        border-radius: 28px 28px 0 0 !important;
+        border-bottom: 0 !important;
+        padding-bottom: env(safe-area-inset-bottom) !important;
+        animation: m3SheetUp 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #settingsModal > div::before,
+      #connectivityModal > div::before {
+        content: '';
+        display: block;
+        width: 40px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.45);
+        margin: 10px auto 2px;
+        flex-shrink: 0;
+      }
+      @keyframes m3SheetUp {
+        from { transform: translateY(42px); opacity: 0.65; }
+        to { transform: translateY(0); opacity: 1; }
+      }
+
+      /* Board Units Bottom Sheet */
+      #boardUnitsSheet {
+        position: fixed;
+        inset: 0;
+        z-index: 45;
+        background: rgba(0, 0, 0, 0.62);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        align-items: flex-end;
+        justify-content: center;
+      }
+      #boardUnitsSheet.is-open {
+        display: flex;
+      }
+      #boardUnitsSheet .m3-sheet-panel {
+        width: 100%;
+        max-width: 560px;
+        border-radius: 28px 28px 0 0;
+        background: #ffffff;
+        border-top: 1px solid rgba(148, 163, 184, 0.22);
+        padding: 0.6rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
+        box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.45);
+        animation: m3SheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      html.dark #boardUnitsSheet .m3-sheet-panel {
+        background: #0e1422;
+        border-top-color: rgba(255, 255, 255, 0.1);
+      }
+
+      /* Slightly lift opening credit on narrow portrait phones so it sits comfortably */
+      #appIntroCredit {
+        bottom: clamp(3.2rem, 15vh, 6rem) !important;
+      }
+    }
+
+</style>
 </head>
 <body class="bg-zinc-50 text-zinc-900 dark:bg-black dark:text-zinc-100 antialiased selection:bg-sky-500/30 selection:text-sky-200">
   <!-- ==================== OPENING INTRO SCENE (PLAYS EVERY OPEN / REFRESH) ==================== -->
@@ -1038,6 +1336,7 @@
       <div class="px-4 py-4 border-t border-zinc-200/80 dark:border-zinc-800/80 text-center">
         <p id="taskbarFooterExpanded" class="text-[10px] font-bold tracking-[0.22em] uppercase text-zinc-500 dark:text-zinc-400">
           UNDERSTAND &bull; REVISE &bull; MASTER
+          <span class="block mt-1.5 text-[9px] font-mono tracking-[0.18em] text-sky-500/80 dark:text-sky-400/75">Created by Lokesh Kalyan S</span>
         </p>
         <p id="taskbarFooterCollapsed" class="hidden text-[10px] font-mono font-bold tracking-widest uppercase text-zinc-500 dark:text-zinc-400 leading-relaxed">
           U<br />&bull;<br />R<br />&bull;<br />M
@@ -1541,6 +1840,69 @@
   </div>
 
   <!-- ==================== TOAST NOTIFICATION ==================== -->
+
+  <!-- ==================== ANDROID MATERIAL 3 BOTTOM NAVIGATION BAR ==================== -->
+  <nav id="androidBottomNav" aria-label="Primary mobile navigation">
+    <button type="button" class="m3-nav-btn" data-m3-tab="board" onclick="toggleBoardUnitsSheet()">
+      <span class="m3-nav-pill">
+        <svg class="w-[21px] h-[21px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+      </span>
+      <span>Board</span>
+    </button>
+    <button type="button" class="m3-nav-btn" data-m3-tab="tests" onclick="closeBoardUnitsSheet(); selectModule('05')">
+      <span class="m3-nav-pill">
+        <svg class="w-[21px] h-[21px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+        </svg>
+      </span>
+      <span>Tests</span>
+    </button>
+    <button type="button" class="m3-nav-btn" data-m3-tab="review" onclick="closeBoardUnitsSheet(); selectModule('06'); setDiagnosisTab('review');">
+      <span class="m3-nav-pill">
+        <svg class="w-[21px] h-[21px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+        </svg>
+        <span id="m3ReviewBadge" class="m3-nav-badge hidden">0</span>
+      </span>
+      <span>Review</span>
+    </button>
+    <button type="button" class="m3-nav-btn" data-m3-tab="jee" onclick="closeBoardUnitsSheet(); selectModule('07')">
+      <span class="m3-nav-pill">
+        <svg class="w-[21px] h-[21px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+      </span>
+      <span>JEE</span>
+    </button>
+    <button type="button" class="m3-nav-btn" data-m3-tab="menu" onclick="closeBoardUnitsSheet(); openMobileTaskbar()">
+      <span class="m3-nav-pill">
+        <svg class="w-[21px] h-[21px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+        </svg>
+      </span>
+      <span>Menu</span>
+    </button>
+  </nav>
+
+  <!-- ==================== ANDROID BOARD UNITS BOTTOM SHEET ==================== -->
+  <div id="boardUnitsSheet" onclick="if (event.target === this) closeBoardUnitsSheet()" aria-label="Choose Class XII Physics Unit">
+    <div class="m3-sheet-panel">
+      <div class="w-10 h-1 rounded-full bg-zinc-400/50 mx-auto mb-3"></div>
+      <div class="flex items-center justify-between px-1 mb-3">
+        <div>
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white">Board Units &bull; Class XII</h3>
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Pick a division to open notes, formulas &amp; Q&amp;A</p>
+        </div>
+        <button type="button" onclick="closeBoardUnitsSheet()" class="w-8 h-8 rounded-full bg-zinc-200/70 dark:bg-zinc-800 flex items-center justify-center text-zinc-600 dark:text-zinc-300" aria-label="Close">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div id="boardUnitsSheetGrid" class="grid grid-cols-1 gap-2"></div>
+    </div>
+  </div>
+
   <div id="toastBox" class="fixed bottom-5 right-5 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-3">
     <div id="toastInner" class="px-4 py-3 rounded-2xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-medium shadow-xl border border-zinc-700 dark:border-zinc-300 flex items-center gap-2.5"></div>
   </div>
@@ -4839,10 +5201,74 @@
       updateReviewBadges();
     }
 
+
+    // === ANDROID MATERIAL 3 BOTTOM NAV & BOARD SHEET CONTROLLER ===
+    function toggleBoardUnitsSheet() {
+      const sheet = document.getElementById('boardUnitsSheet');
+      if (!sheet) return;
+      if (sheet.classList.contains('is-open')) {
+        closeBoardUnitsSheet();
+        return;
+      }
+      renderBoardUnitsSheet();
+      sheet.classList.add('is-open');
+    }
+    function closeBoardUnitsSheet() {
+      const sheet = document.getElementById('boardUnitsSheet');
+      if (sheet) sheet.classList.remove('is-open');
+    }
+    function renderBoardUnitsSheet() {
+      const grid = document.getElementById('boardUnitsSheetGrid');
+      if (!grid || typeof MODULES === 'undefined') return;
+      grid.innerHTML = MODULES.map((m) => {
+        const active = state.activeModule === m.code;
+        return `
+          <button type="button" onclick="closeBoardUnitsSheet(); selectModule('${m.code}')" class="w-full px-3.5 py-3 rounded-2xl text-left flex items-center gap-3 border transition-all ${active ? 'bg-sky-500/15 border-sky-500/45 text-sky-600 dark:text-sky-300' : 'bg-zinc-100/80 dark:bg-zinc-900/90 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100'}">
+            <span class="w-10 h-10 rounded-xl font-mono text-xs font-extrabold flex items-center justify-center shrink-0 ${active ? 'bg-sky-500 text-white' : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200'}">${m.code}</span>
+            <div class="min-w-0 flex-1">
+              <div class="text-[13px] font-bold uppercase tracking-wide truncate">${m.title}</div>
+              <div class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">${m.subtitle}</div>
+            </div>
+            <svg class="w-4 h-4 shrink-0 opacity-60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+          </button>
+        `;
+      }).join('');
+    }
+    function updateAndroidBottomNav() {
+      const nav = document.getElementById('androidBottomNav');
+      if (!nav) return;
+      const code = state.activeModule;
+      const activeTab = ['01', '02', '03', '04'].includes(code)
+        ? 'board'
+        : code === '05'
+          ? 'tests'
+          : code === '06'
+            ? 'review'
+            : code === '07'
+              ? 'jee'
+              : 'menu';
+      nav.querySelectorAll('.m3-nav-btn').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.m3Tab === activeTab);
+      });
+      const pending = Array.isArray(state.accountLedger)
+        ? state.accountLedger.filter((q) => q.status === 'wrong').length
+        : 0;
+      const badge = document.getElementById('m3ReviewBadge');
+      if (badge) {
+        if (pending > 0) {
+          badge.textContent = pending > 99 ? '99+' : String(pending);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+    }
+
     function updateReviewBadges() {
       const pending = state.accountLedger.filter((q) => q.status === 'wrong').length;
       const el = document.getElementById('headerReviewCount');
       if (el) el.textContent = pending;
+      if (typeof updateAndroidBottomNav === 'function') updateAndroidBottomNav();
     }
 
     let sectionLoaderTimer = null;
@@ -4872,6 +5298,7 @@
       closeMobileTaskbar();
       renderTaskbarNav();
       updateHeaderBreadcrumb();
+      if (typeof updateAndroidBottomNav === 'function') updateAndroidBottomNav();
       renderMainWorkspace();
     }
 
